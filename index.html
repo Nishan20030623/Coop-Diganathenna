@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>මුදල් කළමනාකරු</title>
+    <style>
+        :root {
+            --primary: #10b981;
+            --primary-dark: #059669;
+            --blue: #3b82f6;
+            --blue-dark: #2563eb;
+            --dark: #1e293b;
+            --gray: #64748b;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 24px 16px;
+        }
+
+        .container {
+            background: var(--card);
+            width: 100%;
+            max-width: 480px;
+            padding: 28px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+        }
+
+        h2 {
+            text-align: center;
+            color: var(--dark);
+            margin-bottom: 22px;
+            font-size: 1.4rem;
+        }
+
+        .balance-card {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 24px;
+            border-radius: 16px;
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .balance-card p {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            margin-bottom: 6px;
+        }
+
+        .balance-card #totalBalance {
+            font-size: 2.2rem;
+            font-weight: 700;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .input-group {
+            margin-bottom: 14px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 6px;
+            color: var(--dark);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .input-group input:focus {
+            border-color: var(--blue);
+        }
+
+        .preview {
+            background: #f8fafc;
+            border: 1px dashed #cbd5e1;
+            border-radius: 12px;
+            padding: 12px 14px;
+            margin-bottom: 16px;
+            text-align: center;
+            color: var(--gray);
+            font-size: 0.95rem;
+        }
+
+        .preview strong {
+            color: var(--primary-dark);
+            font-size: 1.15rem;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: var(--blue);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover { background: var(--blue-dark); }
+
+        .report-section { margin-top: 28px; }
+
+        .report-section h4 {
+            color: var(--dark);
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+            margin-bottom: 8px;
+        }
+
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .report-table th {
+            text-align: left;
+            padding: 10px 6px;
+            color: var(--gray);
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+
+        .report-table td {
+            padding: 12px 6px;
+            border-bottom: 1px solid #f1f5f9;
+            color: var(--dark);
+        }
+
+        .amount-plus {
+            color: var(--primary-dark);
+            font-weight: 700;
+        }
+
+        .date-text {
+            color: var(--gray);
+            font-size: 0.78rem;
+        }
+
+        .empty-msg {
+            text-align: center;
+            color: var(--gray);
+            padding: 20px 0;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 400px) {
+            .form-row { grid-template-columns: 1fr; }
+            .report-table { font-size: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>මුදල් කළමනාකරු</h2>
+
+    <div class="balance-card">
+        <p>මුළු ශේෂය (Total Balance)</p>
+        <div id="totalBalance">රු. 0.00</div>
+    </div>
+
+    <div class="form-row">
+        <div class="input-group">
+            <label>ගාන (Amount)</label>
+            <input type="number" id="amountInput" placeholder="උදා: 365" min="0" step="any">
+        </div>
+        <div class="input-group">
+            <label>ප්‍රමාණය (Quantity)</label>
+            <input type="number" id="qtyInput" placeholder="උදා: 5" min="1" step="1">
+        </div>
+    </div>
+
+    <div class="preview">
+        එකතු වන මුදල: <strong id="calcPreview">රු. 0.00</strong>
+    </div>
+
+    <button onclick="addBalance()">Submit / එකතු කරන්න</button>
+
+    <div class="report-section">
+        <h4>වාර්තාව (Report)</h4>
+        <table class="report-table">
+            <thead>
+                <tr>
+                    <th>දිනය</th>
+                    <th>ගාන × Qty</th>
+                    <th>එකතුව</th>
+                    <th>Balance</th>
+                </tr>
+            </thead>
+            <tbody id="reportHistory">
+                <tr id="emptyRow">
+                    <td colspan="4" class="empty-msg">තවම වාර්තා නැත</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    let currentBalance = 0;
+
+    const amountInput = document.getElementById('amountInput');
+    const qtyInput = document.getElementById('qtyInput');
+    const calcPreview = document.getElementById('calcPreview');
+    const totalBalanceDisplay = document.getElementById('totalBalance');
+    const reportHistory = document.getElementById('reportHistory');
+
+    // Live preview: amount × quantity
+    function updatePreview() {
+        const amount = parseFloat(amountInput.value) || 0;
+        const qty = parseFloat(qtyInput.value) || 0;
+        const total = amount * qty;
+        calcPreview.innerText = "රු. " + total.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    amountInput.addEventListener('input', updatePreview);
+    qtyInput.addEventListener('input', updatePreview);
+
+    function addBalance() {
+        const amount = parseFloat(amountInput.value);
+        const qty = parseFloat(qtyInput.value);
+
+        if (isNaN(amount) || amount <= 0) {
+            alert("කරුණාකර නිවැරදි ගානක් ඇතුළත් කරන්න!");
+            return;
+        }
+        if (isNaN(qty) || qty <= 0) {
+            alert("කරුණාකර නිවැරදි ප්‍රමාණයක් (Quantity) ඇතුළත් කරන්න!");
+            return;
+        }
+
+        const lineTotal = amount * qty; // 365 × 5 = 1825
+        currentBalance += lineTotal;
+
+        // Update total balance
+        totalBalanceDisplay.innerText = "රු. " + currentBalance.toLocaleString(undefined, {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+
+        // Remove empty message
+        const emptyRow = document.getElementById('emptyRow');
+        if (emptyRow) emptyRow.remove();
+
+        // Date/time
+        const now = new Date();
+        const dateTime = now.toLocaleDateString('si-LK') + " " + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+        // Add report row
+        const newRow = document.createElement('tr');
+        newRow.innerHTML = `
+            <td class="date-text">${dateTime}</td>
+            <td>${amount.toLocaleString()} × ${qty}</td>
+            <td class="amount-plus">+ ${lineTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+            <td>රු. ${currentBalance.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+        `;
+        reportHistory.insertBefore(newRow, reportHistory.firstChild);
+
+        // Clear inputs
+        amountInput.value = "";
+        qtyInput.value = "";
+        updatePreview();
+        amountInput.focus();
+    }
+</script>
+
+</body>
+</html>
